@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f4ee" id="theme-color-meta">
+  <meta name="description" content="Grade 12 Mathematics Final Exam Preparation: verified rules, original quizzes and SAAT practice, timed final exam simulators, mistake review and printable papers.">
+  <title>Grade 12 Math · Final Exam Preparation</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/quiz.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell" id="app">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">Σ</div>
+        <div class="brand-text">
+          <span class="brand-title">Grade 12 Math</span>
+          <span class="brand-sub">Final Exam Preparation</span>
+        </div>
+        <button type="button" class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close navigation">×</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Study sections">
+        <div class="nav-group">
+          <span class="nav-group-label">Overview</span>
+          <a class="nav-link" href="#/dashboard" data-nav="dashboard"><span class="nav-ico" data-shell-icon="dashboard"></span><span class="nav-label">Dashboard</span></a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Learn</span>
+          <a class="nav-link" href="#/learn" data-nav="learn"><span class="nav-ico" data-shell-icon="learn"></span><span class="nav-label">Learn</span></a>
+          <a class="nav-link" href="#/learn-quizzes" data-nav="learn-quizzes"><span class="nav-ico" data-shell-icon="quiz"></span><span class="nav-label">Learn Quizzes</span></a>
+          <a class="nav-link" href="#/learn-saat" data-nav="learn-saat"><span class="nav-ico" data-shell-icon="saat"></span><span class="nav-label">Learn SAAT</span></a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Practice</span>
+          <a class="nav-link" href="#/test-quizzes" data-nav="test-quizzes"><span class="nav-ico" data-shell-icon="test"></span><span class="nav-label">Test Quizzes</span></a>
+          <a class="nav-link" href="#/test-saat" data-nav="test-saat"><span class="nav-ico" data-shell-icon="saat"></span><span class="nav-label">Test SAAT</span></a>
+          <a class="nav-link" href="#/mistakes" data-nav="mistakes"><span class="nav-ico" data-shell-icon="mistakes"></span><span class="nav-label">Mistakes Review</span><span class="nav-badge" id="nav-mistakes-badge" hidden>0</span></a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Exam</span>
+          <a class="nav-link" href="#/exam" data-nav="exam"><span class="nav-ico" data-shell-icon="exam"></span><span class="nav-label">Final Exam Simulator</span></a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p class="storage-note"><span class="storage-dot" aria-hidden="true"></span><span>Progress is saved in this browser</span></p>
+        <button type="button" class="sidebar-reset" id="reset-progress-btn">Reset progress</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span></button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-right">
+          <span class="topbar-tag">Grade 12 · Mathematics</span>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to dark mode" title="Dark mode"></button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main" tabindex="-1">
+        <div id="view" class="view"></div>
+      </main>
+
+      <footer class="app-footer">
+        <span>Grade 12 Mathematics · Final Exam Preparation</span>
+        <span>Built from the supplied teacher and SAAT materials. All progress stays on this device.</span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript-box">This study platform needs JavaScript enabled to run. All data stays in your browser; no server is required.</div>
+  </noscript>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="data/rules.js"></script>
+  <script src="data/saat45.js"></script>
+  <script src="data/saat7.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="data/final-model1.js"></script>
+  <script src="data/final-model2.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/solutions.js"></script>
+  <script src="js/downloads.js"></script>
+  <script src="js/learn.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/test-engine.js"></script>
+  <script src="js/mistakes.js"></script>
+  <script src="js/exam-engine.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
