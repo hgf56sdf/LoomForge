@@ -261,8 +261,8 @@
 
       '<div class="dash-two-col">' +
         '<section class="panel dash-panel dashboard-exports" id="dashboardExports">' +
-          '<div class="panel-head"><div><span class="kicker">Downloads &amp; reports</span><h3>Take your study materials with you</h3></div><span class="export-badge">' + U.icon('download') + 'Offline HTML</span></div>' +
-          '<p class="panel-note">Every file is generated right here in your browser and downloads as a standalone HTML page. Figures are embedded, so the file opens and prints anywhere — no internet needed.</p>' +
+          '<div class="panel-head"><div><span class="kicker">Downloads &amp; reports</span><h3>Take your study materials with you</h3></div><span class="export-badge">' + U.icon('download') + 'Print-ready PDF</span></div>' +
+          '<p class="panel-note">Every file is generated right here in your browser and downloads as a real PDF. Figures and Unicode fonts are embedded, so the file opens and prints anywhere — no internet needed.</p>' +
           '<div class="export-grid">' +
             '<div class="export-card">' +
               '<div class="export-icon">' + U.icon('checkCircle') + '</div>' +
@@ -271,7 +271,7 @@
             '</div>' +
             '<div class="export-card">' +
               '<div class="export-icon">' + U.icon('edit') + '</div>' +
-              '<div class="export-copy"><strong>Unsolved questions</strong><span>A clean paper with questions and choices only — no answers, hints or solutions.</span></div>' +
+              '<div class="export-copy"><strong>Unsolved questions</strong><span>A clean practice paper PDF with questions and choices only — no answers, hints or solutions.</span></div>' +
               '<div class="export-controls"><label class="sr-only" for="exportUnsolvedScope">Scope for unsolved questions</label><select id="exportUnsolvedScope" class="select select-sm"><option value="all">All Parts (4–6)</option><option value="4">Part 4 only</option><option value="5">Part 5 only</option><option value="6">Part 6 only</option></select><button type="button" class="btn btn-secondary btn-sm" id="exportUnsolvedBtn">' + U.icon('download') + '<span>Download unsolved</span></button></div>' +
             '</div>' +
             '<div class="export-card">' +
