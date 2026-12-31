@@ -1,0 +1,200 @@
+/* ==========================================================================
+   BioFinal — themes.css
+   Light/dark design tokens and base theme transitions.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+
+  /* Surfaces */
+  --bg: #F6F8FC;
+  --bg-accent: radial-gradient(900px 420px at 88% -8%, rgba(99, 102, 241, .11), transparent 62%), radial-gradient(800px 380px at 4% 6%, rgba(13, 148, 136, .07), transparent 60%);
+  --surface: #FFFFFF;
+  --surface-2: #F1F4FA;
+  --surface-3: #E8EDF6;
+  --surface-glass: rgba(255, 255, 255, .82);
+  --border: #E3E9F2;
+  --border-strong: #CBD5E1;
+  --divider: #EDF1F7;
+
+  /* Text */
+  --text: #172033;
+  --text-2: #45526B;
+  --muted: #6A7890;
+  --faint: #94A1B7;
+  --text-on-accent: #FFFFFF;
+
+  /* Brand */
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-press: #3730A3;
+  --primary-soft: #EEF0FF;
+  --primary-border: #C9CDFB;
+  --secondary: #6366F1;
+  --ring: rgba(79, 70, 229, .34);
+
+  /* Semantics */
+  --success: #15803D;
+  --success-strong: #166534;
+  --success-soft: #E9F8EF;
+  --success-border: #A9E3BF;
+  --error: #DC2626;
+  --error-strong: #B91C1C;
+  --error-soft: #FDEDED;
+  --error-border: #F4BABA;
+  --warning: #B45309;
+  --warning-strong: #92400E;
+  --warning-soft: #FFF5E3;
+  --warning-border: #F2D39A;
+  --info: #0369A1;
+  --info-soft: #E6F5FD;
+  --info-border: #BAE0F4;
+
+  /* Source identities */
+  --zama: #4F46E5;
+  --zama-strong: #3730A3;
+  --zama-soft: #EEF0FF;
+  --zama-border: #C7CBFA;
+  --zama-grad: linear-gradient(135deg, #4F46E5 0%, #7C6CF6 100%);
+  --abd: #0F766E;
+  --abd-strong: #115E59;
+  --abd-soft: #E2F6F2;
+  --abd-border: #A7E0D7;
+  --abd-grad: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+
+  /* Sidebar (always deep navy) */
+  --sidebar-bg: #0F162B;
+  --sidebar-bg-2: #0B1122;
+  --sidebar-text: #C9D4EA;
+  --sidebar-muted: #8796B5;
+  --sidebar-border: rgba(255, 255, 255, .08);
+  --sidebar-hover: rgba(255, 255, 255, .06);
+  --sidebar-active-bg: linear-gradient(135deg, rgba(99, 102, 241, .34), rgba(139, 92, 246, .18));
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-w: 272px;
+  --topbar-h: 74px;
+
+  /* Hero */
+  --hero-grad: linear-gradient(128deg, #3D33B8 0%, #574DE0 45%, #7C5CE6 100%);
+  --hero-text: #FFFFFF;
+  --hero-muted: rgba(255, 255, 255, .78);
+  --hero-chip: rgba(255, 255, 255, .14);
+  --hero-chip-border: rgba(255, 255, 255, .22);
+
+  /* Elevation & shape */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-md: 0 14px 34px -18px rgba(19, 29, 56, .28), 0 2px 6px -2px rgba(19, 29, 56, .06);
+  --shadow-lg: 0 28px 70px -26px rgba(19, 29, 56, .38), 0 6px 18px -8px rgba(19, 29, 56, .12);
+  --shadow-primary: 0 10px 24px -10px rgba(79, 70, 229, .55);
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  --focus-ring: 0 0 0 3px var(--ring);
+  --tr: 180ms cubic-bezier(.2, .8, .2, 1);
+  --tr-slow: 320ms cubic-bezier(.2, .8, .2, 1);
+
+  --sidebar-width: var(--sidebar-w);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0B1120;
+  --bg-accent: radial-gradient(900px 440px at 86% -8%, rgba(129, 140, 248, .16), transparent 64%), radial-gradient(760px 380px at 4% 4%, rgba(45, 212, 191, .08), transparent 62%);
+  --surface: #151F32;
+  --surface-2: #1B2940;
+  --surface-3: #24344E;
+  --surface-glass: rgba(21, 31, 50, .82);
+  --border: #25344C;
+  --border-strong: #3A4C69;
+  --divider: #1F2D44;
+
+  --text: #F1F5F9;
+  --text-2: #CBD5E1;
+  --muted: #94A3B8;
+  --faint: #6F819D;
+  --text-on-accent: #FFFFFF;
+
+  --primary: #818CF8;
+  --primary-hover: #A5B4FC;
+  --primary-press: #C7D2FE;
+  --primary-soft: rgba(129, 140, 248, .14);
+  --primary-border: rgba(129, 140, 248, .38);
+  --secondary: #A5B4FC;
+  --ring: rgba(129, 140, 248, .42);
+
+  --success: #4ADE80;
+  --success-strong: #86EFAC;
+  --success-soft: rgba(34, 197, 94, .12);
+  --success-border: rgba(74, 222, 128, .36);
+  --error: #F87171;
+  --error-strong: #FCA5A5;
+  --error-soft: rgba(239, 68, 68, .12);
+  --error-border: rgba(248, 113, 113, .36);
+  --warning: #FBBF24;
+  --warning-strong: #FCD34D;
+  --warning-soft: rgba(245, 158, 11, .12);
+  --warning-border: rgba(251, 191, 36, .34);
+  --info: #38BDF8;
+  --info-soft: rgba(14, 165, 233, .12);
+  --info-border: rgba(56, 189, 248, .34);
+
+  --zama: #A5B4FC;
+  --zama-strong: #C7D2FE;
+  --zama-soft: rgba(129, 140, 248, .15);
+  --zama-border: rgba(129, 140, 248, .4);
+  --zama-grad: linear-gradient(135deg, #4F46E5 0%, #7C6CF6 100%);
+  --abd: #5EEAD4;
+  --abd-strong: #99F6E4;
+  --abd-soft: rgba(45, 212, 191, .13);
+  --abd-border: rgba(45, 212, 191, .38);
+  --abd-grad: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+
+  --sidebar-bg: #070C18;
+  --sidebar-bg-2: #050913;
+  --sidebar-text: #C3D0E6;
+  --sidebar-muted: #7E8FAE;
+  --sidebar-border: rgba(255, 255, 255, .07);
+  --sidebar-hover: rgba(255, 255, 255, .055);
+  --sidebar-active-bg: linear-gradient(135deg, rgba(129, 140, 248, .3), rgba(167, 139, 250, .14));
+  --sidebar-active-text: #FFFFFF;
+
+  --hero-grad: linear-gradient(128deg, #1E1B66 0%, #312E9B 46%, #4C2A98 100%);
+  --hero-text: #F8FAFC;
+  --hero-muted: rgba(226, 232, 240, .78);
+  --hero-chip: rgba(255, 255, 255, .09);
+  --hero-chip-border: rgba(255, 255, 255, .16);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .32);
+  --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, .4);
+  --shadow-md: 0 18px 40px -22px rgba(0, 0, 0, .7), 0 2px 8px -3px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 32px 80px -28px rgba(0, 0, 0, .8), 0 8px 22px -10px rgba(0, 0, 0, .5);
+  --shadow-primary: 0 12px 28px -12px rgba(99, 102, 241, .65);
+}
+
+/* Apply a short global color transition only while the theme is changing. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, fill 260ms ease, stroke 260ms ease, box-shadow 260ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
