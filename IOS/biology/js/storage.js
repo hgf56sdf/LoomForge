@@ -20,7 +20,7 @@
       activeExam: null,
       sessions: {
         lastLearn: null,
-        practice: { zama: null, abdulkareem: null },
+        practice: { zama: null, abdulkareem: null, compilation: null },
         lastSummary: null
       },
       activity: [],
@@ -104,6 +104,7 @@
       if (isObj(raw.sessions.practice)) {
         out.sessions.practice.zama = isObj(raw.sessions.practice.zama) ? raw.sessions.practice.zama : null;
         out.sessions.practice.abdulkareem = isObj(raw.sessions.practice.abdulkareem) ? raw.sessions.practice.abdulkareem : null;
+        out.sessions.practice.compilation = isObj(raw.sessions.practice.compilation) ? raw.sessions.practice.compilation : null;
       }
       if (isObj(raw.sessions.lastSummary)) out.sessions.lastSummary = raw.sessions.lastSummary;
     }

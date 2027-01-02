@@ -48,11 +48,13 @@
     { label: "Overview", items: [{ key: "home", href: "#/home", label: "Dashboard", icon: "home" }] },
     { label: "Learn", items: [
       { key: "learn-zama", href: "#/learn/zama", label: "Learn Zama", icon: "bookOpen" },
-      { key: "learn-abdulkareem", href: "#/learn/abdulkareem", label: "Learn Abdulkareem", icon: "bookOpen" }
+      { key: "learn-abdulkareem", href: "#/learn/abdulkareem", label: "Learn Abdulkareem", icon: "bookOpen" },
+      { key: "learn-compilation", href: "#/learn/compilation", label: "Learn Compilation", icon: "bookOpen" }
     ] },
     { label: "Practice", items: [
       { key: "practice-zama", href: "#/practice/zama", label: "Practise Zama", icon: "target" },
       { key: "practice-abdulkareem", href: "#/practice/abdulkareem", label: "Practise Abdulkareem", icon: "target" },
+      { key: "practice-compilation", href: "#/practice/compilation", label: "Practise Compilation", icon: "target" },
       { key: "exam", href: "#/exam", label: "Final Exam Simulator", icon: "clipboardCheck" }
     ] },
     { label: "Review & tools", items: [
@@ -125,7 +127,7 @@
      Global search
      ====================================================================== */
   function searchResultHtml(q, query) {
-    const cls = q.source === "abdulkareem" ? "abd" : "zama";
+    const cls = BIO_DATA.SOURCES[q.source].accentClass;
     return `<button type="button" class="search-result-item" data-search-qid="${esc(q.id)}">
       <span class="search-result-num">${esc(q.number)}</span>
       <span class="search-result-body">
@@ -145,19 +147,15 @@
     const state = { query: initialQuery || "", source: "all", section: "all" };
     const body = `
       <div class="search-input-row">${icon("search", 19)}
-        <input type="search" id="global-search-input" placeholder="Search all 359 questions by keyword…" value="${esc(state.query)}" aria-label="Search questions by keyword" autocomplete="off" data-autofocus>
+        <input type="search" id="global-search-input" placeholder="Search all ${BIO_DATA.all.length} questions by keyword…" value="${esc(state.query)}" aria-label="Search questions by keyword" autocomplete="off" data-autofocus>
       </div>
       <div class="search-filters">
         <select class="select sm" id="global-search-source" aria-label="Filter search by source">
           <option value="all">All resources</option>
-          <option value="zama">Zama</option>
-          <option value="abdulkareem">Abdulkareem</option>
+          ${BIO_DATA.SOURCE_ORDER.map(s => `<option value="${s}">${esc(BIO_DATA.SOURCES[s].name)}</option>`).join("")}
         </select>
         <select class="select sm" id="global-search-section" aria-label="Filter search by section">
           <option value="all">All sections</option>
-          <option value="3">Section 3</option>
-          <option value="4">Section 4</option>
-          <option value="5">Section 5</option>
         </select>
         <span class="xs muted" style="align-self:center;margin-left:auto">Question text, choices &amp; explanations</span>
       </div>
@@ -166,7 +164,7 @@
 
     UI.openModal({
       title: "Search questions",
-      subtitle: "Find any original Zama or Abdulkareem question by keyword, resource and section.",
+      subtitle: "Find any Zama, Abdulkareem or Compilation question by keyword, resource and section.",
       size: "lg",
       body,
       onMount: (modalEl, close) => {
@@ -175,6 +173,19 @@
         const secSel = modalEl.querySelector("#global-search-section");
         const resultsEl = modalEl.querySelector("#global-search-results");
         const countEl = modalEl.querySelector("#global-search-count");
+
+        function fillSections() {
+          const src = srcSel.value;
+          const secs = src === "all" ? BIO_DATA.ALL_SECTIONS.slice() : BIO_DATA.sectionsFor(src);
+          const prev = state.section;
+          secSel.innerHTML = `<option value="all">All sections</option>` + secs.map(sec => {
+            const label = src === "all" ? `Section ${sec}` : `Section ${sec} · ${esc(BIO_DATA.sectionTitle(src, sec))}`;
+            return `<option value="${sec}">${label}</option>`;
+          }).join("");
+          if (prev !== "all" && secs.includes(Number(prev))) secSel.value = prev;
+          else { state.section = "all"; secSel.value = "all"; }
+        }
+        fillSections();
 
         function renderResults() {
           const hasCriteria = state.query.trim() || state.source !== "all" || state.section !== "all";
@@ -194,7 +205,7 @@
 
         const debounced = Utils.debounce(renderResults, 90);
         input.addEventListener("input", () => { state.query = input.value; debounced(); });
-        srcSel.addEventListener("change", () => { state.source = srcSel.value; renderResults(); });
+        srcSel.addEventListener("change", () => { state.source = srcSel.value; fillSections(); renderResults(); });
         secSel.addEventListener("change", () => { state.section = secSel.value; renderResults(); });
         resultsEl.addEventListener("click", (e) => {
           const btn = e.target.closest("[data-search-qid]");
@@ -334,7 +345,7 @@
         Learning.renderLanding(source);
       } else if (seg.length === 3) {
         const section = Number(seg[2]);
-        if (![3, 4, 5].includes(section) || !BIO_DATA.bySection(source, section).length) return notFound();
+        if (!BIO_DATA.sectionsFor(source).includes(section) || !BIO_DATA.bySection(source, section).length) return notFound();
         pageMeta(`Section ${section} · ${BIO_DATA.sectionTitle(source, section)}`, `Learn ${meta.name} · Question list`, `learn-${source}`);
         Learning.renderSection(source, section);
       } else if (seg.length >= 5) {

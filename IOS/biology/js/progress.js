@@ -81,9 +81,10 @@
     const overall = groupStats(allList);
     const zama = groupStats(BIO_DATA.bySource("zama"));
     const abdulkareem = groupStats(BIO_DATA.bySource("abdulkareem"));
+    const compilation = groupStats(BIO_DATA.bySource("compilation"));
     const sections = [];
-    BIO_DATA.SECTIONS.forEach(sec => {
-      ["zama", "abdulkareem"].forEach(src => {
+    BIO_DATA.SOURCE_ORDER.forEach(src => {
+      BIO_DATA.sectionsFor(src).forEach(sec => {
         const list = BIO_DATA.bySection(src, sec);
         sections.push({ source: src, section: sec, title: BIO_DATA.sectionTitle(src, sec), stats: groupStats(list) });
       });
@@ -97,7 +98,7 @@
     // A streak can end today or yesterday.
     if (!dayMap[Utils.dayKey(d.getTime())]) d.setDate(d.getDate() - 1);
     while (dayMap[Utils.dayKey(d.getTime())]) { streak++; d.setDate(d.getDate() - 1); }
-    return { overall, zama, abdulkareem, sections, exams, activeDays, streak, lastSummary: s.sessions.lastSummary || null };
+    return { overall, zama, abdulkareem, compilation, sections, exams, activeDays, streak, lastSummary: s.sessions.lastSummary || null };
   }
 
   function continueInfo() {
@@ -115,7 +116,7 @@
         type: "learn", source: q.source, icon: "bookOpen"
       });
     }
-    ["zama", "abdulkareem"].forEach(src => {
+    BIO_DATA.SOURCE_ORDER.forEach(src => {
       const ps = s.sessions.practice && s.sessions.practice[src];
       if (ps && ps.queue && ps.queue.length && ps.index < ps.queue.length) {
         candidates.push({
@@ -152,22 +153,24 @@
     const st = computeStats();
     const cont = continueInfo();
     const o = st.overall;
-    const z = st.zama, a = st.abdulkareem;
+    const z = st.zama, a = st.abdulkareem, c = st.compilation;
     const total = BIO_DATA.counts();
     const unresolved = o.unresolved, resolved = o.resolved;
+    const donutColors = { zama: ["#6366F1", "#8B5CF6"], abdulkareem: ["#14B8A6", "#0F766E"], compilation: ["#F59E0B", "#B45309"] };
 
-    const sectionRows = (src) => BIO_DATA.SECTIONS.map(sec => {
+    const sectionRows = (src) => BIO_DATA.sectionsFor(src).map(sec => {
       const s = st[src].total ? st.sections.find(x => x.source === src && x.section === sec) : null;
       const g = s ? s.stats : { completed: 0, total: 0, completionPct: 0 };
       return `<a class="progress-row" href="#/learn/${src}/${sec}" style="text-decoration:none;color:inherit;display:block">
         <div class="progress-row"><span class="label">Section ${sec} · ${esc(BIO_DATA.sectionTitle(src, sec))}</span><span class="value">${Math.round(g.completionPct)}%</span></div>
-        <div class="progress sm"><div class="progress-bar ${src === "abdulkareem" ? "abd" : "zama"}" style="width:${g.completionPct.toFixed(1)}%"></div></div>
+        <div class="progress sm"><div class="progress-bar ${BIO_DATA.SOURCES[src].accentClass}" style="width:${g.completionPct.toFixed(1)}%"></div></div>
       </a>`;
     }).join("");
 
     const sourceCard = (src, label, data, desc) => {
-      const cls = src === "abdulkareem" ? "abd" : "zama";
+      const cls = BIO_DATA.SOURCES[src].accentClass;
       const acc = data.accuracy == null ? "—" : Math.round(data.accuracy) + "%";
+      const colors = donutColors[src] || donutColors.zama;
       return `<article class="card card-pad source-card ${cls}">
         <div class="source-card-head">
           <div class="source-logo" aria-hidden="true">${label}</div>
@@ -175,7 +178,7 @@
             <h3>${esc(BIO_DATA.SOURCES[src].title)}</h3>
             <p>${esc(desc)}</p>
           </div>
-          <div class="source-donut">${donut(data.completionPct, { size: "sm", color: src === "zama" ? "#6366F1" : "#14B8A6", color2: src === "zama" ? "#8B5CF6" : "#0F766E", sub: "done", label: `${BIO_DATA.SOURCES[src].name} completion ${Math.round(data.completionPct)} percent` })}</div>
+          <div class="source-donut">${donut(data.completionPct, { size: "sm", color: colors[0], color2: colors[1], sub: "done", label: `${BIO_DATA.SOURCES[src].name} completion ${Math.round(data.completionPct)} percent` })}</div>
         </div>
         <div class="source-main-stat"><strong>${data.completed}</strong><span>of ${data.total} questions completed</span></div>
         <div class="progress"><div class="progress-bar ${cls}" style="width:${data.completionPct.toFixed(1)}%"></div></div>
@@ -186,7 +189,7 @@
         </div>
         <div class="stack-8" style="margin-bottom:15px">${sectionRows(src)}</div>
         <div class="source-actions">
-          <a class="btn ${cls === "abd" ? "btn-abd" : "btn-zama"} btn-sm" href="#/learn/${src}">${icon("bookOpen", 15)} Learn ${esc(BIO_DATA.SOURCES[src].name)}</a>
+          <a class="btn btn-${cls} btn-sm" href="#/learn/${src}">${icon("bookOpen", 15)} Learn ${esc(BIO_DATA.SOURCES[src].name)}</a>
           <a class="btn btn-secondary btn-sm" href="#/practice/${src}">${icon("target", 15)} Practise</a>
           <span class="xs muted" style="margin-left:auto;align-self:center">${data.mistakes} mistake${data.mistakes === 1 ? "" : "s"} logged</span>
         </div>
@@ -208,7 +211,7 @@
           <div class="hero-copy">
             <span class="hero-pill">${icon("sparkles", 14)} Biology Final Exam Studio</span>
             <h2 id="hero-title">${Utils.getGreeting()}. Let's make every question <em>feel familiar.</em></h2>
-            <p class="hero-sub">${o.total} original questions from Zama and Abdulkareem, organised into learning, practice, exam simulation and mistake review — all saved privately in this browser.</p>
+            <p class="hero-sub">${o.total} questions from Zama, Abdulkareem and the ScienceGate Compilation, organised into learning, practice, exam simulation and mistake review — all saved privately in this browser.</p>
             <div class="hero-actions">
               <a class="hero-btn-primary" href="${cont.href}">${icon(cont.icon, 17)} ${esc(cont.title)} ${icon("arrowRight", 16)}</a>
               <a class="hero-btn-ghost" href="#/exam">${icon("clipboardCheck", 16)} Final Exam Simulator</a>
@@ -224,6 +227,10 @@
               <span class="hero-mini-icon">${icon("bookOpen", 18)}</span>
               <span><strong>Learn Abdulkareem</strong><span>${a.completed} of ${a.total} completed · ${Math.round(a.completionPct)}%</span></span>
             </a>
+            <a class="hero-mini-card" href="#/learn/compilation">
+              <span class="hero-mini-icon">${icon("layers", 18)}</span>
+              <span><strong>Learn Compilation</strong><span>${c.completed} of ${c.total} completed · ${Math.round(c.completionPct)}%</span></span>
+            </a>
             <a class="hero-mini-card" href="#/mistakes">
               <span class="hero-mini-icon">${icon("flag", 18)}</span>
               <span><strong>Mistakes Review</strong><span>${unresolved} unresolved · ${resolved} resolved</span></span>
@@ -236,7 +243,7 @@
         <div class="stat-card">
           <div class="stat-top"><span class="stat-label">Total questions</span><span class="stat-icon indigo">${icon("layers", 17)}</span></div>
           <div class="stat-value">${total.total}</div>
-          <div class="stat-meta"><strong>${total.zama}</strong> Zama · <strong>${total.abdulkareem}</strong> Abdulkareem</div>
+          <div class="stat-meta"><strong>${total.zama}</strong> Zama · <strong>${total.abdulkareem}</strong> Abdulkareem · <strong>${total.compilation}</strong> Compilation</div>
         </div>
         <div class="stat-card">
           <div class="stat-top"><span class="stat-label">Questions completed</span><span class="stat-icon green">${icon("checkCircle", 17)}</span></div>
@@ -280,6 +287,7 @@
       <section class="source-cards" aria-label="Progress by resource">
         ${sourceCard("zama", "Z", z, "Solved past-paper questions, explanations & Try It? drills")}
         ${sourceCard("abdulkareem", "A", a, "Question bank with answer keys & diagram-based items")}
+        ${sourceCard("compilation", "C", c, "220 ScienceGate SAAT questions — Sections 5, 6, 8 & 9")}
       </section>
 
       <section class="dash-grid">
@@ -304,6 +312,7 @@
             <div class="quick-tools">
               <a class="quick-tool" href="#/practice/zama"><span class="quick-tool-icon">${icon("target", 16)}</span><div><strong>Practise Zama</strong><span class="sub">Hints after a first miss</span></div></a>
               <a class="quick-tool" href="#/practice/abdulkareem"><span class="quick-tool-icon">${icon("target", 16)}</span><div><strong>Practise Abdulkareem</strong><span class="sub">Independent practice</span></div></a>
+              <a class="quick-tool" href="#/practice/compilation"><span class="quick-tool-icon">${icon("target", 16)}</span><div><strong>Practise Compilation</strong><span class="sub">Sections 5, 6, 8 &amp; 9</span></div></a>
               <a class="quick-tool" href="#/exam"><span class="quick-tool-icon">${icon("clipboardCheck", 16)}</span><div><strong>Final Exam Simulator</strong><span class="sub">Mixed, timed-style paper</span></div></a>
               <a class="quick-tool" href="#/mistakes"><span class="quick-tool-icon">${icon("flag", 16)}</span><div><strong>Mistakes Review</strong><span class="sub">Retry &amp; resolve</span></div></a>
               <a class="quick-tool" href="#/downloads"><span class="quick-tool-icon">${icon("download", 16)}</span><div><strong>Downloads &amp; PDFs</strong><span class="sub">Solved &amp; unsolved packs</span></div></a>
@@ -326,7 +335,7 @@
     const p = (v) => (v == null ? "—" : Math.round(v) + "%");
 
     const barRows = st.sections.map(s => {
-      const cls = s.source === "abdulkareem" ? "abd" : "";
+      const cls = BIO_DATA.SOURCES[s.source].accentClass;
       return `<div class="bar-row">
         <div class="bar-label" title="${esc(BIO_DATA.SOURCES[s.source].name)} · Section ${s.section}">${esc(BIO_DATA.SOURCES[s.source].name)} · S${s.section}</div>
         <div class="bar-track"><div class="bar-fill ${cls}" style="width:${s.stats.completionPct.toFixed(1)}%"></div></div>
@@ -336,7 +345,7 @@
 
     const resourceCard = (src, data) => {
       const meta = BIO_DATA.SOURCES[src];
-      const cls = src === "abdulkareem" ? "abd" : "zama";
+      const cls = meta.accentClass;
       return `<div class="resource-progress-card">
         <div class="resource-progress-head">
           <div class="source-logo ${cls}">${esc(meta.initial)}</div>
@@ -355,7 +364,7 @@
 
     const rows = st.sections.map(s => {
       const g = s.stats;
-      const cls = s.source === "abdulkareem" ? "abd" : "";
+      const cls = BIO_DATA.SOURCES[s.source].accentClass;
       return `<tr>
         <td><span class="source-pill ${cls}"><span class="dot">${esc(BIO_DATA.SOURCES[s.source].initial)}</span>${esc(BIO_DATA.SOURCES[s.source].name)}</span></td>
         <td class="num"><strong>S${s.section}</strong></td>
@@ -410,6 +419,7 @@
       <div class="resource-progress-cards">
         ${resourceCard("zama", st.zama)}
         ${resourceCard("abdulkareem", st.abdulkareem)}
+        ${resourceCard("compilation", st.compilation)}
       </div>
 
       <div class="progress-two-col">

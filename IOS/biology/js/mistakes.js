@@ -7,6 +7,17 @@
 
   const { esc, icon } = Utils;
 
+  function srcClsOf(src) { return BIO_DATA.SOURCES[src].accentClass; }
+  function optionImageHtml(q, label) {
+    const idx = BIO_DATA.labels(q).indexOf(label);
+    const src = idx >= 0 ? BIO_DATA.optionImageSrc(q, idx) : null;
+    return src ? `<img class="option-img-inline" src="${src}" alt="${esc("Option " + label)}" loading="lazy">` : "";
+  }
+  function optionTextHtml(o) {
+    if (o.image) return `<span class="option-text option-text-img"><img class="option-img" src="${o.image}" alt="${esc(o.text || ("Option " + o.label))}" loading="lazy"></span>`;
+    return `<span class="option-text">${esc(o.text || "(blank in source)")}</span>`;
+  }
+
   const filters = { source: "all", section: "all", status: "open", type: "all", query: "" };
   let retrySession = null;
   let retryModalEl = null;
@@ -72,7 +83,7 @@
 
   function mistakeCardHtml(item) {
     const { m, q } = item;
-    const srcCls = q.source === "abdulkareem" ? "abd" : "zama";
+    const srcCls = srcClsOf(q.source);
     const correctLabel = BIO_DATA.answerLabel(q);
     const correctText = BIO_DATA.answerText(q) || "(blank in source)";
     const attempts = attemptItems(m, q);
@@ -94,10 +105,11 @@
 
       <div class="mistake-question">${esc(q.question)}</div>
       ${q.image ? `<figure class="q-image-wrap" style="margin:0 0 12px"><img src="${BIO_DATA.imageSrc(q)}" alt="${esc(q.imageAlt || "Diagram from the original question")}" loading="lazy"></figure>` : ""}
+      ${BIO_DATA.tableHtml(q)}
 
       <div class="mistake-answer-row">
         <span class="letter">${esc(correctLabel)}</span>
-        <div><span class="ans-label">Correct answer</span><span class="ans-text">${esc(correctText)}</span></div>
+        <div><span class="ans-label">Correct answer</span><span class="ans-text">${esc(correctText)}</span>${optionImageHtml(q, correctLabel)}</div>
       </div>
 
       <div class="mistake-attempts">
@@ -109,7 +121,7 @@
         <p class="xs muted" style="margin:8px 0 0">${latestOrigin === "Practice" ? "Recorded after the second incorrect attempt in Practice." : latestOrigin === "Final exam" ? "Tagged from a Final Exam Simulator attempt." : "Kept open after an unsuccessful retry."} Total wrong attempts logged: <strong>${m.count}</strong>.</p>
       </div>
 
-      ${q.explanation && q.explanation.trim() ? `<div class="source-box ${srcCls}"><span class="box-label">${icon("fileText", 14)} From the original PDF</span><p>${esc(q.explanation)}</p></div>` : `<div class="source-box note-missing"><span class="box-label">${icon("fileText", 14)} From the original PDF</span><p>No worked explanation is printed in the source for this item — only an answer key.</p></div>`}
+      ${q.explanation && q.explanation.trim() ? `<div class="source-box ${srcCls}"><span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span><p>${esc(q.explanation)}</p></div>` : `<div class="source-box note-missing"><span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span><p>No worked explanation is printed in the source for this item — only an answer key.</p></div>`}
       <div class="coach-box"><span class="box-label">${icon("sparkles", 14)} Added study coach explanation</span><p>${esc(q.teaching)}</p></div>
       ${q.flags && q.flags.length ? `<div class="hint-banner" style="border-style:solid;background:var(--warning-soft);border-color:var(--warning-border);margin-top:9px"><span class="hint-icon">${icon("flag", 17)}</span><div><strong>Source note</strong>${q.flags.map(f => `<p style="margin:0 0 4px">${esc(f)}</p>`).join("")}</div></div>` : ""}
 
@@ -132,12 +144,13 @@
     const all = allMistakeRecords();
     const zama = all.filter(x => x.q.source === "zama").length;
     const abd = all.filter(x => x.q.source === "abdulkareem").length;
+    const comp = all.filter(x => x.q.source === "compilation").length;
     const resolved = all.filter(x => x.m.resolved).length;
     const unresolved = all.length - resolved;
 
     const breakdown = [];
-    ["zama", "abdulkareem"].forEach(src => {
-      BIO_DATA.SECTIONS.forEach(sec => {
+    BIO_DATA.SOURCE_ORDER.forEach(src => {
+      BIO_DATA.sectionsFor(src).forEach(sec => {
         const n = all.filter(x => x.q.source === src && Number(x.q.section) === sec).length;
         if (n > 0) breakdown.push({ src, sec, n });
       });
@@ -168,6 +181,10 @@
           <div class="ms-top"><span class="ms-label">Abdulkareem mistakes</span><span class="ms-icon" style="background:var(--abd-soft);color:var(--abd-strong)">${icon("bookOpen", 15)}</span></div>
           <strong>${abd}</strong><div class="ms-sub">${all.filter(x => x.q.source === "abdulkareem" && !x.m.resolved).length} still unresolved</div>
         </div>
+        <div class="mistake-summary-card comp">
+          <div class="ms-top"><span class="ms-label">Compilation mistakes</span><span class="ms-icon" style="background:var(--comp-soft);color:var(--comp-strong)">${icon("layers", 15)}</span></div>
+          <strong>${comp}</strong><div class="ms-sub">${all.filter(x => x.q.source === "compilation" && !x.m.resolved).length} still unresolved</div>
+        </div>
         <div class="mistake-summary-card ${unresolved ? "error" : "success"}">
           <div class="ms-top"><span class="ms-label">Questions corrected</span><span class="ms-icon" style="background:var(--success-soft);color:var(--success)">${icon("checkCircle", 15)}</span></div>
           <strong>${resolved}</strong><div class="ms-sub">${unresolved} not yet corrected</div>
@@ -187,14 +204,11 @@
           </div>
           <select class="select sm" id="mistake-source" aria-label="Filter by source" style="max-width:170px">
             <option value="all" ${filters.source === "all" ? "selected" : ""}>All resources</option>
-            <option value="zama" ${filters.source === "zama" ? "selected" : ""}>Zama</option>
-            <option value="abdulkareem" ${filters.source === "abdulkareem" ? "selected" : ""}>Abdulkareem</option>
+            ${BIO_DATA.SOURCE_ORDER.map(s => `<option value="${s}" ${filters.source === s ? "selected" : ""}>${esc(BIO_DATA.SOURCES[s].name)}</option>`).join("")}
           </select>
-          <select class="select sm" id="mistake-section" aria-label="Filter by section" style="max-width:150px">
+          <select class="select sm" id="mistake-section" aria-label="Filter by section" style="max-width:160px">
             <option value="all" ${filters.section === "all" ? "selected" : ""}>All sections</option>
-            <option value="3" ${String(filters.section) === "3" ? "selected" : ""}>Section 3</option>
-            <option value="4" ${String(filters.section) === "4" ? "selected" : ""}>Section 4</option>
-            <option value="5" ${String(filters.section) === "5" ? "selected" : ""}>Section 5</option>
+            ${BIO_DATA.ALL_SECTIONS.map(sec => `<option value="${sec}" ${String(filters.section) === String(sec) ? "selected" : ""}>Section ${sec}</option>`).join("")}
           </select>
           <select class="select sm" id="mistake-type" aria-label="Filter by origin" style="max-width:160px">
             <option value="all" ${filters.type === "all" ? "selected" : ""}>All origins</option>
@@ -219,6 +233,7 @@
         <div class="btn-group" id="mistake-empty-actions" style="justify-content:center">
           <a class="btn btn-primary" href="#/practice/zama">${icon("target", 16)} Practise Zama</a>
           <a class="btn btn-secondary" href="#/practice/abdulkareem">${icon("target", 16)} Practise Abdulkareem</a>
+          <a class="btn btn-secondary" href="#/practice/compilation">${icon("target", 16)} Practise Compilation</a>
         </div>
       </div>
     </div>`;
@@ -255,7 +270,7 @@
           emptyIcon.innerHTML = icon("checkCircle", 28);
           emptyTitle.textContent = "No mistakes yet";
           emptyText.textContent = "When you miss a question twice in Practice, or miss one in the Final Exam Simulator, it will appear here for review and retry.";
-          emptyActions.innerHTML = `<a class="btn btn-primary" href="#/practice/zama">${icon("target", 16)} Practise Zama</a><a class="btn btn-secondary" href="#/practice/abdulkareem">${icon("target", 16)} Practise Abdulkareem</a>`;
+          emptyActions.innerHTML = `<a class="btn btn-primary" href="#/practice/zama">${icon("target", 16)} Practise Zama</a><a class="btn btn-secondary" href="#/practice/abdulkareem">${icon("target", 16)} Practise Abdulkareem</a><a class="btn btn-secondary" href="#/practice/compilation">${icon("target", 16)} Practise Compilation</a>`;
         } else {
           emptyIcon.className = "empty-icon warning";
           emptyIcon.innerHTML = icon("filter", 28);
@@ -337,7 +352,7 @@
     const m = Store.state.mistakes[q.id] || {};
     const total = s.queue.length;
     const fb = s.feedback;
-    const srcCls = q.source === "abdulkareem" ? "abd" : "zama";
+    const srcCls = srcClsOf(q.source);
     const correctLabel = BIO_DATA.answerLabel(q);
     const correctText = BIO_DATA.answerText(q) || "(blank in source)";
     const isLast = s.index + 1 >= total;
@@ -353,21 +368,22 @@
     </div>`;
 
     const options = BIO_DATA.options(q);
+    const hasImages = options.some(o => o.image);
     let optionsHtml;
     if (fb) {
-      optionsHtml = `<div class="option-list">${options.map(o => {
+      optionsHtml = `<div class="option-list ${hasImages ? "has-images" : ""}">${options.map(o => {
         const isCorrect = o.label === correctLabel;
         const isWrong = !isCorrect && o.label === fb.selected;
-        return `<div class="option-row static ${isCorrect ? "is-correct" : ""} ${isWrong ? "is-wrong" : ""}">
-          <span class="option-letter">${esc(o.label)}</span><span class="option-text">${esc(o.text || "(blank in source)")}</span>
+        return `<div class="option-row static ${o.image ? "has-image" : ""} ${isCorrect ? "is-correct" : ""} ${isWrong ? "is-wrong" : ""}">
+          <span class="option-letter">${esc(o.label)}</span>${optionTextHtml(o)}
           ${isCorrect ? `<span class="option-mark correct">${icon("checkCircle", 18)}</span>` : isWrong ? `<span class="option-mark wrong">${icon("xCircle", 18)}</span>` : ""}
         </div>`;
       }).join("")}</div>`;
     } else {
-      optionsHtml = `<div class="option-list" role="radiogroup" aria-label="Answer choices">${options.map(o => {
+      optionsHtml = `<div class="option-list ${hasImages ? "has-images" : ""}" role="radiogroup" aria-label="Answer choices">${options.map(o => {
         const on = s.selected === o.label;
-        return `<button type="button" class="option-row option-btn ${on ? "selected" : ""}" data-retry-option="${esc(o.label)}" role="radio" aria-checked="${on ? "true" : "false"}">
-          <span class="option-letter">${esc(o.label)}</span><span class="option-text">${esc(o.text || "(blank in source)")}</span>
+        return `<button type="button" class="option-row option-btn ${o.image ? "has-image" : ""} ${on ? "selected" : ""}" data-retry-option="${esc(o.label)}" role="radio" aria-checked="${on ? "true" : "false"}">
+          <span class="option-letter">${esc(o.label)}</span>${optionTextHtml(o)}
         </button>`;
       }).join("")}</div>`;
     }
@@ -385,7 +401,7 @@
               : `Your answer <strong>${esc(fb.selected)} — ${esc(BIO_DATA.optionText(q, fb.selected))}</strong> is not correct. The correct answer is <strong>${esc(correctLabel)} — ${esc(correctText)}</strong>. This incorrect attempt has been added to the history and the question remains unresolved.`}</p>
           </div>
         </div>
-        ${q.explanation && q.explanation.trim() ? `<div class="source-box ${srcCls}"><span class="box-label">${icon("fileText", 14)} From the original PDF</span><p>${esc(q.explanation)}</p></div>` : `<div class="source-box note-missing"><span class="box-label">${icon("fileText", 14)} From the original PDF</span><p>No worked explanation is printed in the source for this item — only an answer key.</p></div>`}
+        ${q.explanation && q.explanation.trim() ? `<div class="source-box ${srcCls}"><span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span><p>${esc(q.explanation)}</p></div>` : `<div class="source-box note-missing"><span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span><p>No worked explanation is printed in the source for this item — only an answer key.</p></div>`}
         <div class="coach-box"><span class="box-label">${icon("sparkles", 14)} Added study coach explanation</span><p>${esc(q.teaching)}</p></div>
       </div>`;
     } else {
@@ -401,6 +417,7 @@
         <div class="ref-line" style="margin-bottom:10px">${icon("fileText", 13)} ${esc(BIO_DATA.sourceRef(q))}</div>
         <div class="study-question" style="font-family:var(--font-serif);font-weight:600;font-size:1.08rem;line-height:1.55;margin:0 0 2px">${esc(q.question)}</div>
         ${q.image ? `<figure class="q-image-wrap" style="margin:12px 0 4px"><img src="${BIO_DATA.imageSrc(q)}" alt="${esc(q.imageAlt || "Diagram from the original question")}" loading="lazy"></figure>` : ""}
+        ${BIO_DATA.tableHtml(q)}
         ${optionsHtml}
         ${fbHtml}
       </div>

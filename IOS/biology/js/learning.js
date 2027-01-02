@@ -9,6 +9,8 @@
   const listFilters = {};
 
   function sourceMeta(src) { return BIO_DATA.SOURCES[src]; }
+  function clsFor(src) { return sourceMeta(src).accentClass; }
+  function btnCls(src) { return "btn-" + clsFor(src); }
 
   function learningRecord(qid) { return Store.state.learning[qid] || null; }
 
@@ -55,10 +57,10 @@
       const last = Store.state.sessions.lastLearn;
       const canResume = last && last.source === source && Number(last.section) === sec && BIO_DATA.get(last.qid);
       const mainCount = list.filter(q => q.kind !== "try").length;
-      return `<article class="section-card ${cls === "abd" ? "abd" : ""}">
+      return `<article class="section-card ${cls}">
         <div class="section-card-top">
           <span class="section-card-num"><span class="num">${sec}</span> Section ${sec}</span>
-          <span class="badge ${cls === "abd" ? "badge-abd" : "badge-zama"}">${g.completed}/${g.total} done</span>
+          <span class="badge badge-${cls}">${g.completed}/${g.total} done</span>
         </div>
         <div>
           <h3>${esc(BIO_DATA.sectionTitle(source, sec))}</h3>
@@ -66,7 +68,7 @@
         </div>
         <div class="section-card-stats">
           <span><strong>${c.total}</strong> questions</span>
-          <span><strong>${mainCount}</strong> ${source === "zama" ? "solved" : "bank"}</span>
+          <span><strong>${mainCount}</strong> ${source === "zama" ? "solved" : source === "compilation" ? "compiled" : "bank"}</span>
           ${source === "zama" ? `<span><strong>${c.try}</strong> Try It?</span>` : ""}
           <span><strong>${g.studied}</strong> studied</span>
         </div>
@@ -75,7 +77,7 @@
           <div class="progress"><div class="progress-bar ${cls}" style="width:${g.completionPct.toFixed(1)}%"></div></div>
         </div>
         <div class="section-card-actions">
-          <a class="btn ${cls === "abd" ? "btn-abd" : "btn-zama"}" href="#/learn/${source}/${sec}">${icon("bookOpen", 15)} Open Section ${sec}</a>
+          <a class="btn ${btnCls(source)}" href="#/learn/${source}/${sec}">${icon("bookOpen", 15)} Open Section ${sec}</a>
           ${canResume ? `<a class="btn btn-secondary" href="${questionHash(BIO_DATA.get(last.qid), last.stage || 1)}" title="Resume your last question">${icon("play", 14)} Resume</a>` : ""}
         </div>
       </article>`;
@@ -97,10 +99,10 @@
         <div class="source-hero-copy">
           <span class="hero-pill">${icon("bookOpen", 13)} Learn ${esc(meta.name)}</span>
           <h2>${esc(meta.title)}</h2>
-          <p>${esc(meta.longDescription)} Every question is presented in three stages: question only, answer with explanation, then the original question–answer pair for memory.</p>
+          <p>${esc(meta.longDescription)} Every question is presented in three stages: question only, answer with explanation, then the full question–answer pair for memory.</p>
         </div>
         <div class="source-hero-stats">
-          <div class="hero-stat-chip"><strong>${st.total}</strong><span>Original questions</span></div>
+          <div class="hero-stat-chip"><strong>${st.total}</strong><span>${source === "compilation" ? "Compiled questions" : "Original questions"}</span></div>
           <div class="hero-stat-chip"><strong>${st.studied}</strong><span>Studied</span></div>
           <div class="hero-stat-chip"><strong>${st.mastered}</strong><span>Mastered</span></div>
           <div class="hero-stat-chip"><strong>${Math.round(st.completionPct)}%</strong><span>Completed</span></div>
@@ -111,10 +113,11 @@
         <div><h3>Choose a section</h3><p>Each section is independent and keeps its own progress.</p></div>
         <div class="btn-group">
           <a class="btn btn-secondary btn-sm" href="#/practice/${source}">${icon("target", 14)} Practise ${esc(meta.name)}</a>
+          ${source === "compilation" ? `<a class="btn btn-secondary btn-sm" href="${meta.pdf}" download>${icon("download", 14)} Compilation PDF</a>` : ""}
           <a class="btn btn-ghost btn-sm" href="#/home">${icon("home", 14)} Dashboard</a>
         </div>
       </div>
-      <div class="section-card-grid">${cards}</div>
+      <div class="section-card-grid${sections.length === 4 ? " four" : ""}">${cards}</div>
       ${reviewHtml}
     </div>`;
     document.getElementById("main").innerHTML = `<div class="main-inner">${html}</div>`;
@@ -156,7 +159,7 @@
     const studied = !!(L && L.studied);
     const inProgress = !!(L && !L.studied && L.lastStage === 2);
     const stage = initialStageFor(q);
-    const sourceCls = q.source === "abdulkareem" ? "abd" : "zama";
+    const sourceCls = clsFor(q.source);
     const statusBadges = [];
     if (studied) statusBadges.push(`<span class="badge badge-success keep-mobile">${icon("check", 11)} Studied</span>`);
     else if (inProgress) statusBadges.push(`<span class="badge badge-warning keep-mobile">${icon("clock", 11)} Stage 2</span>`);
@@ -216,7 +219,7 @@
       <section class="card card-pad-lg mb-16" style="position:relative;overflow:hidden">
         <div class="flex items-start justify-between gap-wrap gap-16" style="flex-wrap:wrap">
           <div style="min-width:0;flex:1 1 320px">
-            <span class="eyebrow ${cls === "abd" ? "abd" : ""}">${icon("bookOpen", 14)} Section ${sec} · ${esc(meta.name)}</span>
+            <span class="eyebrow ${cls}">${icon("bookOpen", 14)} Section ${sec} · ${esc(meta.name)}</span>
             <h2 style="font-size:clamp(1.4rem,2.4vw,1.85rem);margin:6px 0 4px">${esc(BIO_DATA.sectionTitle(source, sec))}</h2>
             <p class="muted mb-12" style="font-size:.87rem;max-width:70ch">${esc(BIO_DATA.sectionDescription(source, sec))}</p>
             <div class="overview-mini-stats">
@@ -228,8 +231,8 @@
             <div class="progress lg mt-16" style="max-width:520px"><div class="progress-bar ${cls}" style="width:${g.completionPct.toFixed(1)}%"></div></div>
           </div>
           <div class="btn-group" style="align-items:stretch">
-            ${canResume ? `<a class="btn ${cls === "abd" ? "btn-abd" : "btn-zama"} btn-lg" href="${questionHash(BIO_DATA.get(last.qid), last.stage || 1)}">${icon("play", 17)} Resume last question</a>` : ""}
-            <a class="btn ${canResume ? "btn-secondary" : (cls === "abd" ? "btn-abd" : "btn-zama")} btn-lg" href="${questionHash(firstTarget, initialStageFor(firstTarget))}">${icon("bookOpen", 17)} ${canResume ? "Start from beginning" : (g.studied ? "Review from start" : "Start studying")}</a>
+            ${canResume ? `<a class="btn ${btnCls(source)} btn-lg" href="${questionHash(BIO_DATA.get(last.qid), last.stage || 1)}">${icon("play", 17)} Resume last question</a>` : ""}
+            <a class="btn ${canResume ? "btn-secondary" : btnCls(source)} btn-lg" href="${questionHash(firstTarget, initialStageFor(firstTarget))}">${icon("bookOpen", 17)} ${canResume ? "Start from beginning" : (g.studied ? "Review from start" : "Start studying")}</a>
             <button type="button" class="btn btn-secondary btn-lg" id="random-question-btn">${icon("shuffle", 17)} Random question</button>
           </div>
         </div>
@@ -244,7 +247,7 @@
             </div>
             <div class="filter-chips" role="group" aria-label="Question type">
               <button type="button" class="chip ${f.kind === "all" ? "active" : ""}" data-kind="all" aria-pressed="${f.kind === "all"}">All <span class="count">${list.length}</span></button>
-              <button type="button" class="chip ${f.kind === "main" ? "active" : ""}" data-kind="main" aria-pressed="${f.kind === "main"}">${source === "zama" ? "Solved" : "Bank"} <span class="count">${list.filter(q => q.kind !== "try").length}</span></button>
+              <button type="button" class="chip ${f.kind === "main" ? "active" : ""}" data-kind="main" aria-pressed="${f.kind === "main"}">${source === "zama" ? "Solved" : source === "compilation" ? "Compiled" : "Bank"} <span class="count">${list.filter(q => q.kind !== "try").length}</span></button>
               ${source === "zama" ? `<button type="button" class="chip ${f.kind === "try" ? "active" : ""}" data-kind="try" aria-pressed="${f.kind === "try"}">Try It? <span class="count">${list.filter(q => q.kind === "try").length}</span></button>` : ""}
             </div>
             <select class="select sm" id="learn-status" aria-label="Filter by learning status" style="max-width:170px">
@@ -324,13 +327,22 @@
      ------------------------------------------------------------------------ */
   const active = { state: null };
 
+  function optionTextHtml(o) {
+    if (o.image) {
+      return `<span class="option-text option-text-img"><img class="option-img" src="${o.image}" alt="${esc(o.text || ("Option " + o.label))}" loading="lazy"></span>`;
+    }
+    return `<span class="option-text">${esc(o.text || "(blank in source)")}</span>`;
+  }
+
   function staticOptionsHtml(q, opts = {}) {
     const correct = BIO_DATA.answerLabel(q);
-    return `<div class="option-list" role="list">${BIO_DATA.options(q).map(o => {
+    const options = BIO_DATA.options(q);
+    const hasImages = options.some(o => o.image);
+    return `<div class="option-list ${hasImages ? "has-images" : ""}" role="list">${options.map(o => {
       const isCorrect = opts.highlight && o.label === correct;
-      return `<div class="option-row static ${isCorrect ? "is-correct" : ""}" role="listitem">
+      return `<div class="option-row static ${o.image ? "has-image" : ""} ${isCorrect ? "is-correct" : ""}" role="listitem">
         <span class="option-letter">${esc(o.label)}</span>
-        <span class="option-text">${esc(o.text || "(blank in source)")}</span>
+        ${optionTextHtml(o)}
         ${isCorrect ? `<span class="option-mark correct" aria-label="Correct answer">${icon("checkCircle", 18)}</span>` : ""}
       </div>`;
     }).join("")}</div>`;
@@ -341,6 +353,10 @@
     return `<figure class="q-image-wrap" style="margin-left:0;margin-right:0">
       <img src="${BIO_DATA.imageSrc(q)}" alt="${esc(q.imageAlt || "Diagram from the original question")}" loading="lazy">
     </figure>`;
+  }
+
+  function tableHtml(q) {
+    return BIO_DATA.tableHtml(q);
   }
 
   function flagsHtml(q) {
@@ -366,6 +382,7 @@
   }
 
   function stage1Html(q) {
+    const cls = clsFor(q.source);
     return `<section class="card study-card page-enter" aria-labelledby="study-question">
       <div class="study-head">
         <div>
@@ -373,15 +390,17 @@
             <span class="q-number">Question ${esc(q.number)}</span>
             ${q.kind === "try" ? `<span class="badge badge-try">Try It?</span>` : ""}
             <span class="badge badge-outline">Section ${q.section}</span>
+            ${q.source === "compilation" && q.partTitle ? `<span class="badge badge-neutral">${esc(q.partTitle)}</span>` : ""}
             ${q.source === "zama" && q.year ? `<span class="badge badge-neutral">${esc(q.year)}</span>` : ""}
             ${q.source === "abdulkareem" ? `<span class="badge badge-neutral">Bank Q${esc(q.number)}</span>` : ""}
           </div>
           <span class="study-sub">Stage 1 of 3 · The answer stays hidden until you reveal it</span>
         </div>
-        <span class="source-pill ${q.source === "abdulkareem" ? "abd" : "zama"}"><span class="dot">${esc(sourceMeta(q.source).initial)}</span>${esc(sourceMeta(q.source).name)}</span>
+        <span class="source-pill ${cls}"><span class="dot">${esc(sourceMeta(q.source).initial)}</span>${esc(sourceMeta(q.source).name)}</span>
       </div>
       <h2 class="study-question" id="study-question">${esc(q.question)}</h2>
       ${imageHtml(q)}
+      ${tableHtml(q)}
       ${staticOptionsHtml(q, { highlight: false })}
       <div class="ref-line" style="margin-top:14px">${icon("fileText", 13)} ${esc(BIO_DATA.sourceRef(q))}</div>
       <div class="study-actions">
@@ -392,17 +411,18 @@
   }
 
   function stage2Html(q) {
+    const cls = clsFor(q.source);
     const ansLabel = BIO_DATA.answerLabel(q);
     const ansText = BIO_DATA.answerText(q) || "(blank in source)";
     const hasOriginal = q.explanation && q.explanation.trim().length > 0;
     const originalBox = hasOriginal
-      ? `<div class="source-box ${q.source === "abdulkareem" ? "abd" : ""}">
-           <span class="box-label">${icon("fileText", 14)} From the original PDF</span>
+      ? `<div class="source-box ${cls}">
+           <span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span>
            <p>${esc(q.explanation)}</p>
          </div>`
       : `<div class="source-box note-missing">
-           <span class="box-label">${icon("fileText", 14)} From the original PDF</span>
-           <p>No worked explanation is printed for this question in the source — only the answer key is provided. Use the study coach explanation below, then verify with the original PDF if needed.</p>
+           <span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span>
+           <p>No worked explanation is printed for this question in the source — only the answer key is provided. Use the study coach explanation below, then verify with the original source if needed.</p>
          </div>`;
 
     return `<section class="card study-card page-enter" aria-labelledby="stage2-answer">
@@ -411,9 +431,12 @@
           <div class="q-kicker"><span class="q-number">Question ${esc(q.number)}</span>${q.kind === "try" ? `<span class="badge badge-try">Try It?</span>` : ""}<span class="badge badge-outline">Section ${q.section}</span></div>
           <span class="study-sub">Stage 2 of 3 · Correct answer, source explanation &amp; reasoning</span>
         </div>
-        <span class="source-pill ${q.source === "abdulkareem" ? "abd" : "zama"}"><span class="dot">${esc(sourceMeta(q.source).initial)}</span>${esc(sourceMeta(q.source).name)}</span>
+        <span class="source-pill ${cls}"><span class="dot">${esc(sourceMeta(q.source).initial)}</span>${esc(sourceMeta(q.source).name)}</span>
       </div>
       <p class="study-sub" style="margin:0 0 4px;font-family:var(--font-serif);font-size:.92rem;color:var(--text-2)">${esc(q.question)}</p>
+      ${imageHtml(q)}
+      ${tableHtml(q)}
+      ${staticOptionsHtml(q, { highlight: true })}
       <div class="answer-banner" id="stage2-answer">
         <span class="ans-icon">${icon("checkCircle", 20)}</span>
         <div><div class="ans-kicker">Correct answer</div><div class="ans-main"><span class="letter">${esc(ansLabel)}</span>${esc(ansText)}</div></div>
@@ -446,6 +469,7 @@
   }
 
   function stage3Html(q, L) {
+    const cls = clsFor(q.source);
     const ansLabel = BIO_DATA.answerLabel(q);
     const ansText = BIO_DATA.answerText(q) || "(blank in source)";
     const hasOriginal = q.explanation && q.explanation.trim().length > 0;
@@ -453,10 +477,10 @@
     return `<section class="card study-card page-enter" aria-label="Stage 3: original question and answer">
       <div class="study-head">
         <div>
-          <div class="q-kicker"><span class="q-number">Question ${esc(q.number)}</span>${q.kind === "try" ? `<span class="badge badge-try">Try It?</span>` : ""}<span class="badge badge-outline">Section ${q.section}</span>${L.studied ? `<span class="badge badge-success">${icon("check", 11)} Studied</span>` : ""}</div>
+          <div class="q-kicker"><span class="q-number">Question ${esc(q.number)}</span>${q.kind === "try" ? `<span class="badge badge-try">Try It?</span>` : ""}<span class="badge badge-outline">Section ${q.section}</span>${q.source === "compilation" && q.partTitle ? `<span class="badge badge-neutral">${esc(q.partTitle)}</span>` : ""}${L.studied ? `<span class="badge badge-success">${icon("check", 11)} Studied</span>` : ""}</div>
           <span class="study-sub">Stage 3 of 3 · Lock the exact original question and answer into memory</span>
         </div>
-        <span class="source-pill ${q.source === "abdulkareem" ? "abd" : "zama"}"><span class="dot">${esc(sourceMeta(q.source).initial)}</span>${esc(sourceMeta(q.source).name)}</span>
+        <span class="source-pill ${cls}"><span class="dot">${esc(sourceMeta(q.source).initial)}</span>${esc(sourceMeta(q.source).name)}</span>
       </div>
 
       <div class="qa-pair">
@@ -464,12 +488,13 @@
           <span class="qa-tag">${icon("fileText", 13)} Original question · unchanged</span>
           <div class="qa-question">${esc(q.question)}</div>
           ${imageHtml(q)}
+          ${tableHtml(q)}
           ${staticOptionsHtml(q, { highlight: true })}
         </div>
         <div class="qa-block answer">
           <span class="qa-tag">${icon("checkCircle", 13)} Original answer</span>
           <div class="qa-answer-line"><span class="letter">${esc(ansLabel)}</span><span>${esc(ansText)}</span></div>
-          ${hasOriginal ? `<div style="margin-top:10px;font-size:.86rem;line-height:1.6;color:var(--text-2)"><strong style="color:var(--text)">Original PDF explanation:</strong> ${esc(q.explanation)}</div>` : `<p class="small muted" style="margin:10px 0 0">The source prints the answer in its key but gives no written explanation for this item.</p>`}
+          ${hasOriginal ? `<div class="source-long" style="margin-top:10px;font-size:.86rem;line-height:1.6;color:var(--text-2)"><strong style="color:var(--text)">${esc(BIO_DATA.explanationLabel(q))}:</strong> ${esc(q.explanation)}</div>` : `<p class="small muted" style="margin:10px 0 0">The source prints the answer in its key but gives no written explanation for this item.</p>`}
           <div class="coach-box" style="margin-top:12px;background:var(--surface)">
             <span class="box-label">${icon("sparkles", 14)} Study coach takeaway</span>
             <p>${esc(q.teaching)}</p>

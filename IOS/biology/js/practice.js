@@ -9,7 +9,8 @@
   const { esc, icon } = Utils;
   const lastConfig = {
     zama: { sections: [3, 4, 5], includeTry: true, randomize: true },
-    abdulkareem: { sections: [3, 4, 5], includeTry: true, randomize: true }
+    abdulkareem: { sections: [3, 4, 5], includeTry: true, randomize: true },
+    compilation: { sections: [5, 6, 8, 9], includeTry: true, randomize: true }
   };
   let selectedLabel = null;
   let currentSource = null;
@@ -70,7 +71,7 @@
     const last = summary && summary.source === source ? summary : null;
     const hasTry = BIO_DATA.bySource(source).some(q => q.kind === "try");
 
-    const sectionChecks = BIO_DATA.SECTIONS.map(sec => {
+    const sectionChecks = BIO_DATA.sectionsFor(source).map(sec => {
       const c = BIO_DATA.sectionCount(source, sec);
       const count = source === "zama" && !cfg.includeTry ? c.main : c.total;
       return `<label class="check-row">
@@ -108,7 +109,7 @@
         <section class="card practice-setup-card">
           <div class="card-head">
             <div><h3>Build your practice set</h3><p>Use only ${esc(meta.name)} questions. Choose the sections you want to drill.</p></div>
-            <span class="badge ${cls === "abd" ? "badge-abd" : "badge-zama"}">${esc(meta.name)} only</span>
+            <span class="badge badge-${cls}">${esc(meta.name)} only</span>
           </div>
 
           <div class="setup-block">
@@ -123,7 +124,7 @@
               <span class="switch"><input type="checkbox" id="practice-include-try" ${cfg.includeTry ? "checked" : ""}><span class="track"></span></span>
             </label>` : ""}
             <label class="switch-row">
-              <span class="switch-text"><strong>Randomise question order</strong><span>Off = follow the original PDF order.</span></span>
+              <span class="switch-text"><strong>Randomise question order</strong><span>Off = follow the ${source === "compilation" ? "ScienceGate test" : "original PDF"} order.</span></span>
               <span class="switch"><input type="checkbox" id="practice-randomize" ${cfg.randomize ? "checked" : ""}><span class="track"></span></span>
             </label>
             <label class="switch-row">
@@ -138,14 +139,14 @@
               <span class="badge badge-neutral">${icon("shield", 12)} Offline · auto-saved</span>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn ${cls === "abd" ? "btn-abd" : "btn-zama"} btn-lg" id="start-practice-btn">${icon("play", 18)} Start practice session</button>
+              <button type="button" class="btn btn-${cls} btn-lg" id="start-practice-btn">${icon("play", 18)} Start practice session</button>
               ${session ? `<a class="btn btn-secondary btn-lg" href="#/practice/${source}/session">${icon("clock", 17)} Resume unfinished</a>` : ""}
             </div>
           </div>
         </section>
 
         <aside class="setup-side">
-          <div class="tip-card accent ${cls === "abd" ? "abd" : ""}">
+          <div class="tip-card accent ${cls}">
             <h4>${icon("lightbulb", 16)} How the two-attempt rule works</h4>
             <ul>
               <li><strong>First try correct:</strong> success + the question counts as mastered.</li>
@@ -219,8 +220,16 @@
     </div>`;
   }
 
+  function optionTextHtml(o) {
+    if (o.image) {
+      return `<span class="option-text option-text-img"><img class="option-img" src="${o.image}" alt="${esc(o.text || ("Option " + o.label))}" loading="lazy"></span>`;
+    }
+    return `<span class="option-text">${esc(o.text || "(blank in source)")}</span>`;
+  }
+
   function optionButtonsHtml(q, attempts, feedback) {
     const options = BIO_DATA.options(q);
+    const hasImages = options.some(o => o.image);
     if (feedback) {
       const correctLabel = BIO_DATA.answerLabel(q);
       const wrongSet = new Set();
@@ -229,21 +238,21 @@
         if (feedback.result.firstWrong) wrongSet.add(feedback.result.firstWrong);
         if (feedback.result.secondWrong) wrongSet.add(feedback.result.secondWrong);
       }
-      return `<div class="option-list">${options.map(o => {
+      return `<div class="option-list ${hasImages ? "has-images" : ""}">${options.map(o => {
         const isCorrect = o.label === correctLabel;
         const isWrong = !isCorrect && wrongSet.has(o.label);
-        return `<div class="option-row static ${isCorrect ? "is-correct" : ""} ${isWrong ? "is-wrong" : ""}">
+        return `<div class="option-row static ${o.image ? "has-image" : ""} ${isCorrect ? "is-correct" : ""} ${isWrong ? "is-wrong" : ""}">
           <span class="option-letter">${esc(o.label)}</span>
-          <span class="option-text">${esc(o.text || "(blank in source)")}</span>
+          ${optionTextHtml(o)}
           ${isCorrect ? `<span class="option-mark correct">${icon("checkCircle", 18)}</span>` : isWrong ? `<span class="option-mark wrong">${icon("xCircle", 18)}</span>` : ""}
         </div>`;
       }).join("")}</div>`;
     }
-    return `<div class="option-list" role="radiogroup" aria-label="Answer choices">${options.map(o => {
+    return `<div class="option-list ${hasImages ? "has-images" : ""}" role="radiogroup" aria-label="Answer choices">${options.map(o => {
       const used = (attempts || []).includes(o.label);
-      return `<button type="button" class="option-btn option-row option-row ${used ? "is-wrong is-muted" : ""}" data-practice-option="${esc(o.label)}" role="radio" aria-checked="false" ${used ? "disabled" : ""}>
+      return `<button type="button" class="option-btn option-row ${o.image ? "has-image" : ""} ${used ? "is-wrong is-muted" : ""}" data-practice-option="${esc(o.label)}" role="radio" aria-checked="false" ${used ? "disabled" : ""}>
         <span class="option-letter">${esc(o.label)}</span>
-        <span class="option-text">${esc(o.text || "(blank in source)")}</span>
+        ${optionTextHtml(o)}
         ${used ? `<span class="option-mark wrong">${icon("xCircle", 18)}</span>` : ""}
       </button>`;
     }).join("")}</div>`;
@@ -266,9 +275,10 @@
       title = "Not quite — recorded in Mistakes Review";
       text = `The correct answer is <strong>${esc(ansLabel)} — ${esc(ansText)}</strong>. Both attempts were incorrect, so this question has been added to <strong>Mistakes Review</strong> with its explanation. You can retry it there whenever you like.`;
     }
+    const sourceCls = BIO_DATA.SOURCES[q.source].accentClass;
     const originalBox = q.explanation && q.explanation.trim()
-      ? `<div class="source-box ${q.source === "abdulkareem" ? "abd" : ""}"><span class="box-label">${icon("fileText", 14)} From the original PDF</span><p>${esc(q.explanation)}</p></div>`
-      : `<div class="source-box note-missing"><span class="box-label">${icon("fileText", 14)} From the original PDF</span><p>This item has an answer key in the original PDF but no printed worked explanation.</p></div>`;
+      ? `<div class="source-box ${sourceCls}"><span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span><p>${esc(q.explanation)}</p></div>`
+      : `<div class="source-box note-missing"><span class="box-label">${icon("fileText", 14)} ${esc(BIO_DATA.explanationSource(q))}</span><p>This item has an answer key in the source but no printed worked explanation.</p></div>`;
     return `<div class="feedback-box ${cls}" role="status" aria-live="polite">
       <div class="feedback-head">
         <span class="feedback-icon">${icon(iconName, 17)}</span>
@@ -354,6 +364,7 @@
 
         <h2 class="study-question">${esc(q.question)}</h2>
         ${q.image ? `<figure class="q-image-wrap" style="margin-left:0;margin-right:0"><img src="${BIO_DATA.imageSrc(q)}" alt="${esc(q.imageAlt || "Diagram from the original question")}" loading="lazy"></figure>` : ""}
+        ${BIO_DATA.tableHtml(q)}
 
         ${optionButtonsHtml(q, attempts, feedback)}
         ${hintHtml}
@@ -554,7 +565,7 @@
               <a class="btn btn-ghost btn-block" href="#/learn/${source}">${icon("bookOpen", 16)} Back to Learn ${esc(meta.name)}</a>
             </div>
           </section>
-          <section class="tip-card accent ${meta.accentClass === "abd" ? "abd" : ""}">
+          <section class="tip-card accent ${meta.accentClass}">
             <h4>${icon("lightbulb", 16)} Mastery rule</h4>
             <p class="mb-0">A question is mastered when you answer it correctly on the first attempt in Practice. Second-try successes still count as correct resolutions in your accuracy, but not as mastery.</p>
           </section>

@@ -66,6 +66,11 @@
   --abd-soft: #E2F6F2;
   --abd-border: #A7E0D7;
   --abd-grad: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+  --comp: #B45309;
+  --comp-strong: #92400E;
+  --comp-soft: #FFF4E0;
+  --comp-border: #F2D39A;
+  --comp-grad: linear-gradient(135deg, #B45309 0%, #F59E0B 100%);
 
   /* Sidebar (always deep navy) */
   --sidebar-bg: #0F162B;
@@ -159,6 +164,11 @@
   --abd-soft: rgba(45, 212, 191, .13);
   --abd-border: rgba(45, 212, 191, .38);
   --abd-grad: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+  --comp: #FBBF24;
+  --comp-strong: #FDE68A;
+  --comp-soft: rgba(245, 158, 11, .14);
+  --comp-border: rgba(251, 191, 36, .36);
+  --comp-grad: linear-gradient(135deg, #B45309 0%, #F59E0B 100%);
 
   --sidebar-bg: #070C18;
   --sidebar-bg-2: #050913;
